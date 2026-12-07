@@ -1,0 +1,27 @@
+# Declarative Automation Bundle (antigo Databricks Asset Bundle)
+# Deploy:  databricks bundle deploy -t dev   |   Executar: databricks bundle run telecom_lakehouse_job -t dev
+bundle:
+  name: telecom-lakehouse
+
+include:
+  - resources/*.yml
+
+artifacts:
+  telecom_lakehouse_wheel:
+    type: whl
+    path: .
+    build: python -m pip wheel --no-deps -w dist .
+
+variables:
+  lakehouse_root:
+    description: Volume do Unity Catalog onde ficam as camadas
+    default: /Volumes/telecom/lakehouse/data
+
+targets:
+  dev:
+    mode: development
+    default: true
+  prod:
+    mode: production
+    variables:
+      lakehouse_root: /Volumes/telecom_prod/lakehouse/data

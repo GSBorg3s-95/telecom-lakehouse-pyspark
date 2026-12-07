@@ -1,0 +1,39 @@
+resources:
+  jobs:
+    telecom_lakehouse_job:
+      name: telecom-lakehouse-medallion
+      max_concurrent_runs: 1
+      parameters:
+        - name: batch
+          default: "1"
+      schedule:
+        quartz_cron_expression: "0 0 5 * * ?"
+        timezone_id: America/Sao_Paulo
+        pause_status: PAUSED
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"
+            dependencies:
+              - ../dist/*.whl
+      tasks:
+        - task_key: bronze
+          environment_key: default
+          python_wheel_task:
+            package_name: telecom_lakehouse
+            entry_point: telecom-pipeline
+            parameters: ["--batch", "{{job.parameters.batch}}", "--layers", "bronze", "--root", "${var.lakehouse_root}"]
+        - task_key: silver
+          depends_on: [{task_key: bronze}]
+          environment_key: default
+          python_wheel_task:
+            package_name: telecom_lakehouse
+            entry_point: telecom-pipeline
+            parameters: ["--batch", "{{job.parameters.batch}}", "--layers", "silver", "--root", "${var.lakehouse_root}"]
+        - task_key: gold
+          depends_on: [{task_key: silver}]
+          environment_key: default
+          python_wheel_task:
+            package_name: telecom_lakehouse
+            entry_point: telecom-pipeline
+            parameters: ["--batch", "{{job.parameters.batch}}", "--layers", "gold", "--root", "${var.lakehouse_root}"]
