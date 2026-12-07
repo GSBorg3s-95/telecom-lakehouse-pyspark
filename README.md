@@ -21,6 +21,8 @@ E a resposta precisa considerar o **plano que o cliente tinha naquele mÃªs**, nÃ
 
 ## Arquitetura
 
+<p align="center"><img src="docs/arquitetura.png" width="540" alt="Fluxo do projeto"></p>
+
 ```mermaid
 flowchart LR
     subgraph Fontes
